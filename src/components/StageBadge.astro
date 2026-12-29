@@ -1,0 +1,29 @@
+---
+import { STAGE_META, type GardenStage } from '../utils/garden';
+
+interface Props {
+  stage: GardenStage;
+}
+
+const { stage } = Astro.props;
+const meta = STAGE_META[stage];
+
+const stageStyles: Record<GardenStage, string> = {
+  seed: 'border-amber-200/90 bg-amber-50/80 text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200',
+  growing:
+    'border-emerald-200/90 bg-emerald-50/80 text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200',
+  evergreen:
+    'border-teal-200/90 bg-teal-50/80 text-teal-900 dark:border-teal-900/60 dark:bg-teal-950/40 dark:text-teal-200',
+};
+---
+
+<span
+  lang="en"
+  class:list={[
+    'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium',
+    stageStyles[stage],
+  ]}
+>
+  <span aria-hidden="true">{meta.emoji}</span>
+  <span>{meta.label}</span>
+</span>

@@ -1,0 +1,149 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --font-sans: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, -apple-system, sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "Fira Code", Menlo, Monaco, Consolas, monospace;
+  }
+
+  :root.dark {
+    color-scheme: dark;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-white text-slate-800 dark:bg-slate-950 dark:text-slate-200;
+  }
+
+  a {
+    @apply transition-colors duration-150;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-slate-500 dark:outline-slate-400;
+  }
+}
+
+/* Shiki dual-theme support */
+html.dark .astro-code,
+html.dark .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+/* Documentation-style prose refinements for Japanese/English mixed reading */
+.prose {
+  --tw-prose-body: #334155;
+  --tw-prose-headings: #0f172a;
+  --tw-prose-lead: #475569;
+  --tw-prose-links: #0f172a;
+  --tw-prose-bold: #0f172a;
+  --tw-prose-counters: #475569;
+  --tw-prose-bullets: #64748b;
+  --tw-prose-hr: #e2e8f0;
+  --tw-prose-quotes: #334155;
+  --tw-prose-quote-borders: #cbd5e1;
+  --tw-prose-captions: #475569;
+  --tw-prose-code: #0f172a;
+  --tw-prose-th-borders: #cbd5e1;
+  --tw-prose-td-borders: #e2e8f0;
+  line-height: 1.8;
+  overflow-wrap: break-word;
+}
+
+.dark .prose {
+  --tw-prose-body: #cbd5e1;
+  --tw-prose-headings: #f8fafc;
+  --tw-prose-lead: #94a3b8;
+  --tw-prose-links: #f1f5f9;
+  --tw-prose-bold: #f8fafc;
+  --tw-prose-counters: #94a3b8;
+  --tw-prose-bullets: #64748b;
+  --tw-prose-hr: #1e293b;
+  --tw-prose-quotes: #cbd5e1;
+  --tw-prose-quote-borders: #334155;
+  --tw-prose-captions: #94a3b8;
+  --tw-prose-code: #f1f5f9;
+  --tw-prose-th-borders: #475569;
+  --tw-prose-td-borders: #1e293b;
+}
+
+.prose a {
+  text-decoration: underline;
+  text-decoration-color: #94a3b8;
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  text-decoration-color: currentColor;
+}
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  letter-spacing: -0.01em;
+  scroll-margin-top: 5rem;
+}
+
+.prose h2 {
+  @apply border-b border-slate-200 pb-2 dark:border-slate-800;
+}
+
+.prose blockquote {
+  font-style: normal;
+  @apply bg-slate-50 py-1 pr-4 pl-4 rounded-r-md dark:bg-slate-900/60;
+}
+
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: 500;
+  @apply rounded bg-slate-100 px-1.5 py-0.5 dark:bg-slate-800/90;
+}
+
+.prose :not(pre) > code::before,
+.prose :not(pre) > code::after {
+  content: none;
+}
+
+.prose pre.astro-code {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  @apply rounded-lg border border-slate-200 p-4 dark:border-slate-800;
+}
+
+.prose table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+
+.prose thead th {
+  white-space: nowrap;
+  text-align: left;
+  font-weight: 600;
+  @apply border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100;
+}
+
+.prose tbody td {
+  @apply border border-slate-200 px-3.5 py-2.5 align-top dark:border-slate-800;
+}
+
+.prose tbody tr:nth-child(even) td {
+  @apply bg-slate-50/50 dark:bg-slate-900/30;
+}

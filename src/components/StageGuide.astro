@@ -1,0 +1,27 @@
+---
+import { STAGE_META, STAGE_ORDER } from '../utils/garden';
+---
+
+<dl class="grid gap-3 sm:grid-cols-3" aria-label="Maturity stages">
+  {
+    STAGE_ORDER.map((stage) => {
+      const meta = STAGE_META[stage];
+      return (
+        <div class="rounded-lg border border-slate-200/90 bg-slate-50/60 px-3.5 py-3 dark:border-slate-800 dark:bg-slate-900/30">
+          <dt class="flex flex-wrap items-baseline gap-x-0.5 text-xs leading-snug">
+            <span aria-hidden="true" class="mr-0.5">
+              {meta.emoji}
+            </span>
+            <span lang="en" class="font-semibold text-slate-900 dark:text-slate-100">
+              {meta.displayName}
+            </span>
+            <span class="font-medium text-slate-700 dark:text-slate-300">：{meta.phase}</span>
+          </dt>
+          <dd class="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            {meta.summary}
+          </dd>
+        </div>
+      );
+    })
+  }
+</dl>

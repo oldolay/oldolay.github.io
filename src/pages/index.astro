@@ -1,0 +1,134 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import GardenCard from '../components/GardenCard.astro';
+import StageGuide from '../components/StageGuide.astro';
+import { getPublishedGardenEntries } from '../utils/garden';
+
+const latestNotes = (await getPublishedGardenEntries()).slice(0, 5);
+
+const topics = [
+  'Medical Informatics',
+  'Data Linkage',
+  'Cloud & IaC',
+  'AI Engineering',
+  'Security',
+];
+---
+
+<BaseLayout title="oldolay">
+  <section class="pb-10 border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-center justify-between gap-4 sm:gap-6">
+      <div class="min-w-0">
+        <h1
+          lang="en"
+          class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100"
+        >
+          oldolay
+        </h1>
+        <p
+          lang="en"
+          class="mt-1 text-sm font-medium text-slate-600 sm:text-base dark:text-slate-400"
+        >
+          Medical Informatics &amp; AI Engineering
+        </p>
+      </div>
+      <div
+        class="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white sm:h-24 sm:w-24 dark:border-slate-700/80"
+      >
+        <img
+          src="/images/seal-icon.jpg"
+          alt="ゴマフアザラシのアイコン"
+          width="96"
+          height="96"
+          decoding="async"
+          class="h-full w-full object-contain dark:brightness-95"
+        />
+      </div>
+    </div>
+
+    <p class="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">
+      医療情報・データ連携を軸に、クラウド基盤・生成AI・セキュリティの技術検証ログや設計メモを少しずつ育てているデジタル・ガーデンです。
+    </p>
+    <p
+      lang="en"
+      class="mt-1.5 text-xs leading-relaxed text-slate-600 sm:text-sm dark:text-slate-400"
+    >
+      A personal digital garden for technical notes and small experiments.
+    </p>
+
+    <ul lang="en" class="mt-5 flex flex-wrap gap-2" aria-label="Focus areas">
+      {
+        topics.map((topic) => (
+          <li class="rounded-full bg-slate-200/70 px-3 py-1 text-xs font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            {topic}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="py-10 border-b border-slate-200 dark:border-slate-800">
+    <div class="flex items-baseline justify-between gap-4">
+      <h2
+        lang="en"
+        class="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
+      >
+        Latest Notes
+      </h2>
+      <a
+        href="/garden"
+        lang="en"
+        class="text-xs font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100"
+      >
+        All notes &rarr;
+      </a>
+    </div>
+
+    <div class="mt-4">
+      <StageGuide />
+    </div>
+
+    <div class="mt-5 grid gap-4">
+      {latestNotes.map((entry) => <GardenCard entry={entry} headingLevel="h3" />)}
+    </div>
+  </section>
+
+  <section class="pt-10">
+    <h2
+      lang="en"
+      class="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100"
+    >
+      Links
+    </h2>
+    <ul lang="en" class="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+      <li>
+        <a
+          href="https://github.com/oldolay"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-700 dark:hover:text-slate-100"
+        >
+          GitHub
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://researchmap.jp/oldolay0510"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-700 dark:hover:text-slate-100"
+        >
+          researchmap
+        </a>
+      </li>
+      <li>
+        <a
+          href="/about"
+          class="text-slate-700 underline decoration-slate-300 underline-offset-4 hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-300 dark:decoration-slate-700 dark:hover:text-slate-100"
+        >
+          About &rarr;
+        </a>
+      </li>
+    </ul>
+  </section>
+</BaseLayout>

@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CredentialsAccordion from '../components/CredentialsAccordion.astro';
+import { compiledContent, rawContent } from '../data/about.md';
+import {
+  parseCredentialsFromMarkdown,
+  splitAboutCompiledHtml,
+} from '../utils/credentials';
+
+const fullHtml = await compiledContent();
+const groups = parseCredentialsFromMarkdown(rawContent());
+const split = splitAboutCompiledHtml(fullHtml);
+const useAccordion = split.found && groups.length > 0;
+---
+
+<BaseLayout
+  title="About"
+  description="About oldolay — Medical Informatics, Data Linkage, Cloud & IaC, AI Engineering, and Security."
+>
+  {
+    useAccordion ? (
+      <article>
+        <div class="prose max-w-none">
+          <Fragment set:html={split.beforeHtml} />
+          <Fragment set:html={split.afterHtml} />
+        </div>
+        <section aria-labelledby="credentials" class="mt-10">
+          <div class="prose max-w-none">
+            <h2 id="credentials" lang="en">Credentials</h2>
+            <p>各クラウドの資格やPMPや安全確保支援士を取得</p>
+          </div>
+          <CredentialsAccordion groups={groups} />
+        </section>
+      </article>
+    ) : (
+      <article class="prose max-w-none">
+        <Fragment set:html={fullHtml} />
+      </article>
+    )
+  }
+</BaseLayout>

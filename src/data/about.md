@@ -15,9 +15,9 @@
 - **Security & Architecture**: 認証認可基盤（OIDC等）、セキュア設計、システム品質・運用設計
 
 ## Research & Academic
-- 経営工学系 修士（Master's degree in Industrial Engineering）
-- 査読付き論文：「PHRのライフログを取り入れたEHRの設計モデルに関する報告」（一般社団法人日本医療情報学会、医療情報学連合大会論文集 43巻）
-- 研究実績一覧：[researchmap](https://researchmap.jp/あなたのID)
+- 修士（工学）　（Master's degree in Engineering）
+- 専門: 経営工学、医療情報学
+- 経歴・研究実績一覧：[researchmap](https://researchmap.jp/oldolay0510)
 
 ## Credentials
 
@@ -36,7 +36,6 @@
 - **Microsoft Azure**
   - Microsoft Certified: DevOps Engineer Expert (AZ-400)
   - Microsoft Certified: Azure AI Apps and Agents Developer Associate (AI-103)
-  - Microsoft Certified: Azure Administrator Associate (AZ-104)
 - **Google Cloud**
   - Associate Cloud Engineer
   - Generative AI Leader
@@ -47,8 +46,11 @@
 - JSTQB Foundation Level
 
 ## Favorites
-- **アザラシ（🦭）**：丸くて愛嬌のある姿が好きです。このサイトのちょっとしたモチーフにもしています。
-- **「A」から始まるもの**：特に **AWS** や **Azure** など、Aで始まるクラウドを触るのが好きです。
+- **アザラシ（🦭）**：丸くて愛嬌のある姿や、自由気ままな動きが好きです。このサイトのちょっとしたモチーフにもしています。
+- **「A」から始まるもの**：Azarashi に続くお気に入りは **Aquarium**（水族館）、**Automation**、**AWS**、**AWS**、**Azure**。
+- **プログラミング**：特に好きな言語は **Java** と **Python** です。
+- **タンメン**：野菜たっぷりでほどよい塩味がおいしい。
+- **牛かつ**：集めの牛肉に薄いころもがついている。醤油をかけてさっぱりしていておいしい。
 
 ## Links
 - GitHub: [github.com/oldolay](https://github.com/oldolay)
