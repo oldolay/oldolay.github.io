@@ -53,3 +53,18 @@ export function formatDate(date: Date): string {
   const day = String(date.getUTCDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+export function buildGardenSearchText(entry: GardenEntry): string {
+  const body = (entry.body ?? '')
+    .replace(/```[\w-]*\n?/g, ' ')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 $2')
+    .replace(/^[#>\-*+]+\s+/gm, ' ')
+    .replace(/[|`*_~]/g, ' ');
+
+  return [entry.data.title, entry.data.description, entry.data.tags.join(' '), body]
+    .join(' ')
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}

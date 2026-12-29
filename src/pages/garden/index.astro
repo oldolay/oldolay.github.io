@@ -2,17 +2,25 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import GardenCard from '../../components/GardenCard.astro';
 import StageGuide from '../../components/StageGuide.astro';
-import { getPublishedGardenEntries, STAGE_META, STAGE_ORDER } from '../../utils/garden';
+import {
+  buildGardenSearchText,
+  getPublishedGardenEntries,
+  STAGE_META,
+  STAGE_ORDER,
+} from '../../utils/garden';
 
 const entries = await getPublishedGardenEntries();
 
 const tagSet = new Set<string>();
+const searchIndex: Record<string, string> = {};
 for (const entry of entries) {
+  searchIndex[entry.id] = buildGardenSearchText(entry);
   for (const tag of entry.data.tags) {
     tagSet.add(tag);
   }
 }
 const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
+const searchIndexJson = JSON.stringify(searchIndex).replace(/</g, '\\u003c');
 ---
 
 <BaseLayout
@@ -94,6 +102,34 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
       )
     }
 
+    <div>
+      <label
+        for="garden-search-input"
+        lang="en"
+        class="mb-2 block text-xs font-medium tracking-wide text-slate-600 uppercase dark:text-slate-400"
+      >
+        Search
+      </label>
+      <form id="garden-search-form" role="search" class="flex flex-col gap-2 sm:flex-row">
+        <input
+          id="garden-search-input"
+          name="q"
+          type="search"
+          placeholder="キーワードで全文検索（タイトル・本文・タグ）"
+          autocomplete="off"
+          class="min-h-11 w-full flex-1 rounded-md border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-slate-500 focus:outline-none sm:min-h-9 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-slate-400"
+        />
+        <button
+          type="submit"
+          id="garden-search-submit"
+          lang="en"
+          class="inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center rounded-md border border-slate-900 bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-800 sm:min-h-9 sm:px-4 sm:py-1.5 sm:text-xs dark:border-slate-100 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-200"
+        >
+          Search
+        </button>
+      </form>
+    </div>
+
     <div class="flex items-center justify-between pt-1 text-xs text-slate-600 dark:text-slate-400">
       <p id="notes-count" lang="en">
         Showing {entries.length} of {entries.length} notes
@@ -122,6 +158,7 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
       entries.map((entry) => (
         <div
           class="garden-item"
+          data-id={entry.id}
           data-stage={entry.data.stage}
           data-tags={JSON.stringify(entry.data.tags)}
         >
@@ -149,16 +186,28 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
   </div>
 </BaseLayout>
 
+<script is:inline type="application/json" id="garden-search-index" set:html={searchIndexJson} />
+
 <script is:inline>
   (() => {
     const stageButtons = Array.from(document.querySelectorAll('[data-stage-filter]'));
     const tagButtons = Array.from(document.querySelectorAll('[data-tag-filter]'));
+    const searchForm = document.getElementById('garden-search-form');
+    const searchInput = document.getElementById('garden-search-input');
+    const searchIndexEl = document.getElementById('garden-search-index');
     const items = Array.from(document.querySelectorAll('.garden-item'));
     const countEl = document.getElementById('notes-count');
     const statusEl = document.getElementById('filter-status');
     const resetBtn = document.getElementById('reset-filters');
     const emptyResetBtn = document.getElementById('empty-reset');
     const emptyState = document.getElementById('empty-state');
+
+    let searchIndex = {};
+    try {
+      searchIndex = searchIndexEl ? JSON.parse(searchIndexEl.textContent || '{}') : {};
+    } catch {
+      searchIndex = {};
+    }
 
     const activeStageClasses = [
       'border-slate-900',
@@ -205,12 +254,21 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
     const validStages = new Set(['all', 'seed', 'growing', 'evergreen']);
     let selectedStage = initialStage && validStages.has(initialStage) ? initialStage : 'all';
     let selectedTag = params.get('tag') || '';
+    let appliedQuery = (params.get('q') || '').trim();
+    if (searchInput && appliedQuery) {
+      searchInput.value = appliedQuery;
+    }
     let announceTimer;
+
+    function syncQueryFromInput() {
+      appliedQuery = searchInput ? searchInput.value.trim() : '';
+    }
 
     function syncURL() {
       const nextParams = new URLSearchParams();
       if (selectedStage !== 'all') nextParams.set('stage', selectedStage);
       if (selectedTag) nextParams.set('tag', selectedTag);
+      if (appliedQuery) nextParams.set('q', appliedQuery);
       const query = nextParams.toString();
       const newUrl = query ? `${window.location.pathname}?${query}` : window.location.pathname;
       window.history.replaceState(null, '', newUrl);
@@ -226,15 +284,16 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
       const criteria = [];
       if (selectedStage !== 'all') criteria.push(`stage ${selectedStage}`);
       if (selectedTag) criteria.push(`tag ${selectedTag}`);
-      const noun = visible === 1 ? 'note' : 'notes';
+      if (appliedQuery) criteria.push(`keyword "${appliedQuery}"`);
+      const totalNoun = total === 1 ? 'note' : 'notes';
 
       let message;
       if (criteria.length === 0) {
-        message = `Filters cleared: showing all ${total} notes.`;
+        message = `Filters cleared: showing all ${total} ${totalNoun}.`;
       } else if (visible === 0) {
-        message = `Filtered by ${criteria.join(' and ')}: 0 of ${total} notes shown. No matching notes.`;
+        message = `Filtered by ${criteria.join(' and ')}: 0 of ${total} ${totalNoun} shown. No matching notes.`;
       } else {
-        message = `Filtered by ${criteria.join(' and ')}: ${visible} of ${total} ${noun} shown.`;
+        message = `Filtered by ${criteria.join(' and ')}: ${visible} of ${total} ${totalNoun} shown.`;
       }
 
       if (announceTimer) clearTimeout(announceTimer);
@@ -265,13 +324,28 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
         }
       }
 
+      const hasKeyword = appliedQuery.length > 0;
+      const queryTokens = hasKeyword
+        ? appliedQuery
+            .normalize('NFKC')
+            .toLowerCase()
+            .split(/[\s\u3000]+/)
+            .filter(Boolean)
+        : [];
+
       let visible = 0;
       for (const item of items) {
+        const id = item.getAttribute('data-id') || '';
         const stage = item.getAttribute('data-stage');
         const tags = JSON.parse(item.getAttribute('data-tags') || '[]');
         const matchesStage = selectedStage === 'all' || stage === selectedStage;
         const matchesTag = !selectedTag || tags.includes(selectedTag);
-        const show = matchesStage && matchesTag;
+        let matchesKeyword = true;
+        if (queryTokens.length > 0) {
+          const haystack = searchIndex[id] || '';
+          matchesKeyword = queryTokens.every((token) => haystack.includes(token));
+        }
+        const show = matchesStage && matchesTag && matchesKeyword;
         item.classList.toggle('hidden', !show);
         if (show) visible += 1;
       }
@@ -283,7 +357,8 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
         announceStatus(visible, items.length);
       }
 
-      const hasActiveFilter = selectedStage !== 'all' || Boolean(selectedTag);
+      const hasActiveFilter =
+        selectedStage !== 'all' || Boolean(selectedTag) || Boolean(appliedQuery);
       if (resetBtn) {
         resetBtn.classList.toggle('hidden', !hasActiveFilter);
       }
@@ -297,12 +372,21 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
     function resetAll() {
       selectedStage = 'all';
       selectedTag = '';
+      appliedQuery = '';
+      if (searchInput) searchInput.value = '';
       render(true);
     }
+
+    searchForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      syncQueryFromInput();
+      render(true);
+    });
 
     for (const btn of stageButtons) {
       btn.addEventListener('click', () => {
         selectedStage = btn.getAttribute('data-stage-filter') || 'all';
+        syncQueryFromInput();
         render(true);
       });
     }
@@ -311,6 +395,7 @@ const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b));
       btn.addEventListener('click', () => {
         const tag = btn.getAttribute('data-tag-filter') || '';
         selectedTag = selectedTag === tag ? '' : tag;
+        syncQueryFromInput();
         render(true);
       });
     }
