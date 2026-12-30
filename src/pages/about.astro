@@ -1,15 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CredentialsAccordion from '../components/CredentialsAccordion.astro';
+import PageHeroIcon from '../components/PageHeroIcon.astro';
 import { compiledContent, rawContent } from '../data/about.md';
 import {
+  extractLeadingH1,
   parseCredentialsFromMarkdown,
   splitAboutCompiledHtml,
 } from '../utils/credentials';
 
 const fullHtml = await compiledContent();
+const { title: aboutHeading, restHtml: bodyHtml } = extractLeadingH1(fullHtml);
 const groups = parseCredentialsFromMarkdown(rawContent());
-const split = splitAboutCompiledHtml(fullHtml);
+const split = splitAboutCompiledHtml(bodyHtml);
 const useAccordion = split.found && groups.length > 0;
 ---
 
@@ -17,25 +20,40 @@ const useAccordion = split.found && groups.length > 0;
   title="About"
   description="About oldolay — Medical Informatics, Data Linkage, Cloud & IaC, AI Engineering, and Security."
 >
-  {
-    useAccordion ? (
-      <article>
-        <div class="prose max-w-none">
-          <Fragment set:html={split.beforeHtml} />
-          <Fragment set:html={split.afterHtml} />
-        </div>
-        <section aria-labelledby="credentials" class="mt-10">
-          <div class="prose max-w-none">
-            <h2 id="credentials" lang="en">Credentials</h2>
-            <p>各クラウドの資格やPMPや安全確保支援士を取得</p>
+  <article>
+    <div class="flex items-center justify-between gap-4 sm:gap-6">
+      <div class="min-w-0">
+        <h1
+          id="about"
+          lang="en"
+          class="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-slate-100"
+        >
+          {aboutHeading ?? 'About'}
+        </h1>
+      </div>
+      <PageHeroIcon src="/images/seal-icon.jpg" alt="ゴマフアザラシのアイコン" />
+    </div>
+
+    {
+      useAccordion ? (
+        <>
+          <div class="prose max-w-none mt-6">
+            <Fragment set:html={split.beforeHtml} />
+            <Fragment set:html={split.afterHtml} />
           </div>
-          <CredentialsAccordion groups={groups} />
-        </section>
-      </article>
-    ) : (
-      <article class="prose max-w-none">
-        <Fragment set:html={fullHtml} />
-      </article>
-    )
-  }
+          <section aria-labelledby="credentials" class="mt-10">
+            <div class="prose max-w-none">
+              <h2 id="credentials" lang="en">Credentials</h2>
+              <p>各クラウドの資格やPMPや安全確保支援士を取得</p>
+            </div>
+            <CredentialsAccordion groups={groups} />
+          </section>
+        </>
+      ) : (
+        <div class="prose max-w-none mt-6">
+          <Fragment set:html={bodyHtml} />
+        </div>
+      )
+    }
+  </article>
 </BaseLayout>

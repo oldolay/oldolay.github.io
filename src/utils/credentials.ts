@@ -73,6 +73,18 @@ export function parseCredentialsFromMarkdown(markdown: string): CredentialGroup[
   return groups;
 }
 
+export function extractLeadingH1(html: string): {
+  title: string | null;
+  restHtml: string;
+} {
+  const match = /^\s*<h1\b[^>]*>([\s\S]*?)<\/h1>\s*/i.exec(html);
+  if (!match) {
+    return { title: null, restHtml: html };
+  }
+  const title = match[1].replace(/<[^>]+>/g, '').trim();
+  return { title, restHtml: html.slice(match[0].length) };
+}
+
 export function splitAboutCompiledHtml(html: string): {
   beforeHtml: string;
   afterHtml: string;

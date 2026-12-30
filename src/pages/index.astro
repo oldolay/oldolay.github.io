@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import GardenCard from '../components/GardenCard.astro';
+import PageHeroIcon from '../components/PageHeroIcon.astro';
 import StageGuide from '../components/StageGuide.astro';
 import { getPublishedGardenEntries } from '../utils/garden';
 
@@ -32,18 +33,10 @@ const topics = [
           Medical Informatics &amp; AI Engineering
         </p>
       </div>
-      <div
-        class="h-20 w-20 shrink-0 overflow-hidden rounded-2xl border border-slate-200/90 bg-white sm:h-24 sm:w-24 dark:border-slate-700/80"
-      >
-        <img
-          src="/images/seal-icon.jpg"
-          alt="ゴマフアザラシのアイコン"
-          width="96"
-          height="96"
-          decoding="async"
-          class="h-full w-full object-contain dark:brightness-95"
-        />
-      </div>
+      <PageHeroIcon
+        src="/images/home-seal-icon.jpg"
+        alt="おうちとゴマフアザラシのアイコン"
+      />
     </div>
 
     <p class="mt-5 max-w-2xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-400">

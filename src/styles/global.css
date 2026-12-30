@@ -95,6 +95,10 @@ html.dark .astro-code span {
   scroll-margin-top: 5rem;
 }
 
+.prose h1 {
+  @apply text-2xl font-semibold tracking-tight sm:text-3xl;
+}
+
 .prose h2 {
   @apply border-b border-slate-200 pb-2 dark:border-slate-800;
 }
