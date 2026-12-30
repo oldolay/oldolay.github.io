@@ -1,0 +1,15 @@
+{
+  "recommendations": [
+    // [人間向け / AI Agent向け] VS Code上で Google Antigravity（エージェント・Tab補完・インライン編集）を利用するための本体拡張機能
+    "Google.antigravity",
+
+    // [人間向け / AI Agent向け(間接)] Astro (.astro) の構文ハイライト・入力補完・型チェック。LSPが出す診断情報(Problems)をAntigravityが自動修正に活用可能
+    "astro-build.astro-vscode",
+
+    // [主に人間向け] Tailwind CSS のクラス名補完・ホバー展開・カラープレビュー（タイポ警告は軽微に診断へ反映）
+    "bradlc.vscode-tailwindcss",
+
+    // [人間向け / AI Agent向け(間接)] MDX (.mdx) 記事の構文サポート・検証。LSPの診断情報をAntigravityが参照可能
+    "unifiedjs.vscode-mdx"
+  ]
+}
